@@ -1,0 +1,987 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BatoKod – 3026 · Embarquement</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚓</text></svg>"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap"
+      media="print"
+      onload="this.media = 'all'"
+    />
+    <noscript
+      ><link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap"
+    /></noscript>
+    <style>
+      :root {
+        --ocean-deep: #0a1628;
+        --ocean-mid: #0d2240;
+        --ocean-light: #1a3a5c;
+        --ocean-surface: #1e4976;
+        --sea-blue: #2a6496;
+        --sea-foam: #4a90b8;
+        --sand: #d4a843;
+        --sand-light: #e8c876;
+        --gold: #f0b429;
+        --gold-bright: #ffd700;
+        --text-light: #e8dcc8;
+        --text-muted: #8a9bb0;
+        --panel-bg: rgba(10, 22, 40, 0.96);
+        --panel-border: rgba(42, 100, 150, 0.4);
+        --red-danger: #c0392b;
+        --green-ok: #27ae60;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: "Crimson Text", Georgia, serif;
+        background: var(--ocean-deep);
+        color: var(--text-light);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        position: relative;
+      }
+
+      /* ── Fond animé ── */
+      .ocean-bg {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        background:
+          radial-gradient(
+            ellipse 120% 60% at 50% 110%,
+            rgba(26, 58, 92, 0.8) 0%,
+            transparent 60%
+          ),
+          radial-gradient(
+            ellipse 80% 40% at 20% 80%,
+            rgba(42, 100, 150, 0.3) 0%,
+            transparent 50%
+          ),
+          radial-gradient(
+            ellipse 60% 30% at 80% 70%,
+            rgba(10, 22, 40, 0.9) 0%,
+            transparent 50%
+          ),
+          linear-gradient(180deg, #04090f 0%, #0a1628 40%, #0d2240 100%);
+      }
+
+      .stars {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        background-image:
+          radial-gradient(
+            1px 1px at 10% 15%,
+            rgba(255, 255, 255, 0.6) 0%,
+            transparent 100%
+          ),
+          radial-gradient(
+            1px 1px at 25% 8%,
+            rgba(255, 255, 255, 0.4) 0%,
+            transparent 100%
+          ),
+          radial-gradient(
+            1px 1px at 40% 20%,
+            rgba(255, 255, 255, 0.5) 0%,
+            transparent 100%
+          ),
+          radial-gradient(
+            1px 1px at 60% 5%,
+            rgba(255, 255, 255, 0.7) 0%,
+            transparent 100%
+          ),
+          radial-gradient(
+            1px 1px at 75% 18%,
+            rgba(255, 255, 255, 0.3) 0%,
+            transparent 100%
+          ),
+          radial-gradient(
+            1px 1px at 85% 12%,
+            rgba(255, 255, 255, 0.5) 0%,
+            transparent 100%
+          ),
+          radial-gradient(
+            2px 2px at 15% 35%,
+            rgba(255, 255, 255, 0.2) 0%,
+            transparent 100%
+          ),
+          radial-gradient(
+            1px 1px at 50% 30%,
+            rgba(255, 255, 255, 0.4) 0%,
+            transparent 100%
+          ),
+          radial-gradient(
+            1px 1px at 90% 40%,
+            rgba(255, 255, 255, 0.3) 0%,
+            transparent 100%
+          ),
+          radial-gradient(
+            2px 2px at 30% 10%,
+            rgba(240, 180, 41, 0.4) 0%,
+            transparent 100%
+          );
+      }
+
+      .wave {
+        position: fixed;
+        bottom: 0;
+        left: -50%;
+        width: 200%;
+        z-index: 0;
+        opacity: 0.07;
+        animation: wave-move 12s linear infinite;
+      }
+      .wave:nth-child(2) {
+        animation-duration: 18s;
+        animation-delay: -6s;
+        opacity: 0.04;
+        bottom: -10px;
+      }
+      .wave:nth-child(3) {
+        animation-duration: 9s;
+        animation-delay: -3s;
+        opacity: 0.03;
+        bottom: 20px;
+      }
+
+      @keyframes wave-move {
+        0% {
+          transform: translateX(0);
+        }
+        100% {
+          transform: translateX(25%);
+        }
+      }
+
+      /* ── Conteneur central ── */
+      .container {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 460px;
+        padding: 16px;
+      }
+
+      /* ── Logo / titre ── */
+      .logo {
+        text-align: center;
+        margin-bottom: 32px;
+      }
+      .logo-anchor {
+        font-size: 3rem;
+        line-height: 1;
+        display: block;
+        margin-bottom: 8px;
+        animation: anchor-bob 3s ease-in-out infinite;
+      }
+      @keyframes anchor-bob {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-6px);
+        }
+      }
+      .logo h1 {
+        font-family: "Cinzel", serif;
+        font-weight: 900;
+        font-size: 2rem;
+        color: var(--gold);
+        letter-spacing: 0.1em;
+        text-shadow: 0 0 30px rgba(240, 180, 41, 0.4);
+      }
+      .logo p {
+        font-size: 0.95rem;
+        color: var(--text-muted);
+        font-style: italic;
+        margin-top: 4px;
+      }
+
+      /* ── Panneau ── */
+      .panel {
+        background: var(--panel-bg);
+        border: 1px solid var(--panel-border);
+        border-radius: 12px;
+        padding: 32px;
+        box-shadow:
+          0 0 0 1px rgba(74, 144, 184, 0.1),
+          0 20px 60px rgba(0, 0, 0, 0.6),
+          inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(12px);
+      }
+
+      /* ── Onglets ── */
+      .tabs {
+        display: flex;
+        gap: 0;
+        margin-bottom: 28px;
+        border-bottom: 1px solid var(--panel-border);
+      }
+      .tab-btn {
+        flex: 1;
+        padding: 10px;
+        background: none;
+        border: none;
+        font-family: "Cinzel", serif;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: var(--text-muted);
+        cursor: pointer;
+        transition: all 0.2s;
+        position: relative;
+        text-transform: uppercase;
+      }
+      .tab-btn::after {
+        content: "";
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--gold);
+        transform: scaleX(0);
+        transition: transform 0.2s;
+      }
+      .tab-btn.active {
+        color: var(--gold);
+      }
+      .tab-btn.active::after {
+        transform: scaleX(1);
+      }
+      .tab-btn:hover:not(.active) {
+        color: var(--text-light);
+      }
+
+      /* ── Formulaires ── */
+      .tab-content {
+        display: none;
+      }
+      .tab-content.active {
+        display: block;
+      }
+
+      .form-group {
+        margin-bottom: 18px;
+      }
+      .form-group label {
+        display: block;
+        font-family: "Cinzel", serif;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-bottom: 6px;
+      }
+      .form-group input {
+        width: 100%;
+        padding: 10px 14px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(42, 100, 150, 0.35);
+        border-radius: 6px;
+        color: var(--text-light);
+        font-family: "Crimson Text", serif;
+        font-size: 1rem;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+        outline: none;
+      }
+      .form-group input:focus {
+        border-color: var(--sea-foam);
+        box-shadow: 0 0 0 3px rgba(74, 144, 184, 0.15);
+      }
+      .form-group input::placeholder {
+        color: rgba(138, 155, 176, 0.5);
+      }
+
+      .form-hint {
+        font-size: 0.82rem;
+        color: var(--text-muted);
+        font-style: italic;
+        margin-top: 5px;
+        line-height: 1.4;
+      }
+
+      /* ── Bouton ── */
+      .btn-primary {
+        width: 100%;
+        padding: 12px 20px;
+        background: linear-gradient(
+          135deg,
+          var(--ocean-surface),
+          var(--sea-blue)
+        );
+        border: 1px solid rgba(74, 144, 184, 0.5);
+        border-radius: 6px;
+        color: var(--sand-light);
+        font-family: "Cinzel", serif;
+        font-size: 0.85rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        cursor: pointer;
+        margin-top: 8px;
+        transition: all 0.2s;
+        position: relative;
+        overflow: hidden;
+      }
+      .btn-primary::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, var(--sea-blue), var(--sea-foam));
+        opacity: 0;
+        transition: opacity 0.2s;
+      }
+      .btn-primary:hover::before {
+        opacity: 1;
+      }
+      .btn-primary span {
+        position: relative;
+        z-index: 1;
+      }
+      .btn-primary:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .btn-primary:disabled::before {
+        opacity: 0;
+      }
+
+      /* ── Messages ── */
+      .msg {
+        padding: 10px 14px;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        margin-bottom: 16px;
+        display: none;
+        line-height: 1.4;
+      }
+      .msg.error {
+        background: rgba(192, 57, 43, 0.2);
+        border: 1px solid rgba(192, 57, 43, 0.4);
+        color: #e67e6e;
+        display: block;
+      }
+      .msg.success {
+        background: rgba(39, 174, 96, 0.15);
+        border: 1px solid rgba(39, 174, 96, 0.35);
+        color: #7dcea0;
+        display: block;
+      }
+      .msg.info {
+        background: rgba(42, 100, 150, 0.2);
+        border: 1px solid rgba(74, 144, 184, 0.3);
+        color: var(--sea-foam);
+        display: block;
+      }
+
+      /* ── Séparateur ── */
+      .divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 20px 0;
+        color: var(--text-muted);
+        font-size: 0.8rem;
+        font-style: italic;
+      }
+      .divider::before,
+      .divider::after {
+        content: "";
+        flex: 1;
+        border-top: 1px solid var(--panel-border);
+      }
+
+      /* ── Section token direct ── */
+      .token-section {
+        margin-top: 4px;
+      }
+
+      /* ── Step indicators ── */
+      .steps {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 20px;
+      }
+      .step {
+        flex: 1;
+        height: 3px;
+        border-radius: 2px;
+        background: rgba(42, 100, 150, 0.3);
+        transition: background 0.3s;
+      }
+      .step.done {
+        background: var(--gold);
+      }
+      .step.active {
+        background: var(--sea-foam);
+      }
+
+      /* ── Token résultat ── */
+      .token-result {
+        display: none;
+        margin-top: 16px;
+        padding: 14px;
+        background: rgba(39, 174, 96, 0.1);
+        border: 1px solid rgba(39, 174, 96, 0.3);
+        border-radius: 8px;
+      }
+      .token-result.visible {
+        display: block;
+      }
+      .token-result p {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        margin-bottom: 8px;
+      }
+      .token-display {
+        font-size: 0.72rem;
+        font-family: monospace;
+        color: var(--sand-light);
+        word-break: break-all;
+        padding: 8px;
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 4px;
+        margin-bottom: 10px;
+      }
+
+      /* ── Spinner ── */
+      .spinner {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 0.6s linear infinite;
+        margin-right: 6px;
+        vertical-align: middle;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* ── Footer ── */
+      .footer-note {
+        text-align: center;
+        margin-top: 20px;
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        font-style: italic;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="ocean-bg"></div>
+    <div class="stars"></div>
+    <!-- Vagues SVG -->
+    <svg
+      class="wave"
+      viewBox="0 0 1200 120"
+      xmlns="http://www.w3.org/2000/svg"
+      preserveAspectRatio="none"
+    >
+      <path
+        d="M0,60 C150,100 350,0 600,60 C850,120 1050,20 1200,60 L1200,120 L0,120 Z"
+        fill="var(--sea-foam)"
+      />
+    </svg>
+    <svg
+      class="wave"
+      viewBox="0 0 1200 120"
+      xmlns="http://www.w3.org/2000/svg"
+      preserveAspectRatio="none"
+    >
+      <path
+        d="M0,80 C200,20 400,100 600,50 C800,0 1000,80 1200,40 L1200,120 L0,120 Z"
+        fill="var(--sea-blue)"
+      />
+    </svg>
+    <svg
+      class="wave"
+      viewBox="0 0 1200 120"
+      xmlns="http://www.w3.org/2000/svg"
+      preserveAspectRatio="none"
+    >
+      <path
+        d="M0,40 C300,90 500,10 700,70 C900,130 1100,30 1200,50 L1200,120 L0,120 Z"
+        fill="var(--ocean-light)"
+      />
+    </svg>
+
+    <div class="container">
+      <div class="logo">
+        <span class="logo-anchor">⚓</span>
+        <h1>BatoKod 3026</h1>
+        <p>Capitaine, les mers vous attendent…</p>
+      </div>
+
+      <div class="panel">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="login">Se connecter</button>
+          <button class="tab-btn" data-tab="register">S'inscrire</button>
+        </div>
+
+        <!-- ══════════════ CONNEXION ══════════════ -->
+        <div class="tab-content active" id="tab-login">
+          <div id="msg-login" class="msg"></div>
+
+          <div class="form-group">
+            <label>Token d'identification</label>
+            <input
+              type="text"
+              id="login-token"
+              placeholder="eyJhbGciOi..."
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <p class="form-hint">
+              Entrez votre <em>codingGameId</em> reçu lors de l'inscription.
+            </p>
+          </div>
+
+          <button class="btn-primary" id="btn-login">
+            <span>⛵ &nbsp;Appareiller</span>
+          </button>
+
+          <div class="divider">ou</div>
+
+          <div class="form-group token-section">
+            <label>Retrouver mon token</label>
+            <input
+              type="email"
+              id="login-email"
+              placeholder="capitaine@flotte.fr"
+              autocomplete="email"
+            />
+            <p class="form-hint">
+              Si vous avez perdu votre token, votre email vous permettra d'en
+              générer un nouveau via l'inscription.
+            </p>
+          </div>
+        </div>
+
+        <!-- ══════════════ INSCRIPTION ══════════════ -->
+        <div class="tab-content" id="tab-register">
+          <div class="steps">
+            <div class="step active" id="step1"></div>
+            <div class="step" id="step2"></div>
+            <div class="step" id="step3"></div>
+          </div>
+
+          <div id="msg-register" class="msg"></div>
+
+          <!-- Étape 1 : email -->
+          <div id="register-step-1">
+            <div class="form-group">
+              <label>Adresse email</label>
+              <input
+                type="email"
+                id="reg-email"
+                placeholder="capitaine@flotte.fr"
+                autocomplete="email"
+              />
+              <p class="form-hint">
+                Un code de recrutement vous sera envoyé à cette adresse (doit
+                être sur liste blanche).
+              </p>
+            </div>
+            <button class="btn-primary" id="btn-send-code">
+              <span>📨 &nbsp;Recevoir le code</span>
+            </button>
+          </div>
+
+          <!-- Étape 2 : code + nom -->
+          <div id="register-step-2" style="display: none">
+            <div class="form-group">
+              <label>Code de recrutement reçu par email</label>
+              <input
+                type="text"
+                id="reg-code"
+                placeholder="eyJhbGciOi..."
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <p class="form-hint">
+                Copiez le token reçu dans votre boite mail.
+              </p>
+            </div>
+            <div class="form-group">
+              <label>Nom de l'équipage</label>
+              <input
+                type="text"
+                id="reg-name"
+                placeholder="Les Corsaires du Bytecode"
+                maxlength="30"
+              />
+              <p class="form-hint">
+                Lettres, chiffres et espaces uniquement (sans accents).
+              </p>
+            </div>
+            <button class="btn-primary" id="btn-register">
+              <span>⚓ &nbsp;Prendre la mer</span>
+            </button>
+            <div style="margin-top: 12px; text-align: center">
+              <a
+                href="#"
+                id="back-to-step1"
+                style="
+                  font-size: 0.82rem;
+                  color: var(--text-muted);
+                  font-style: italic;
+                  cursor: pointer;
+                "
+                >← Changer d'email</a
+              >
+            </div>
+          </div>
+
+          <!-- Étape 3 : succès -->
+          <div id="register-step-3" style="display: none">
+            <div class="token-result visible">
+              <p>🎉 Votre token d'identification :</p>
+              <div class="token-display" id="result-token">—</div>
+              <button
+                class="btn-primary"
+                id="btn-copy-token"
+                style="margin-top: 4px"
+              >
+                <span>📋 &nbsp;Copier le token</span>
+              </button>
+            </div>
+            <button
+              class="btn-primary"
+              id="btn-goto-game"
+              style="
+                margin-top: 12px;
+                background: linear-gradient(135deg, #1a6b3a, #27ae60);
+                border-color: rgba(39, 174, 96, 0.5);
+              "
+            >
+              <span>⛵ &nbsp;Jouer maintenant</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <p class="footer-note">BatoKod · 3026 · Mers inconnues</p>
+    </div>
+
+    <script>
+      const API = "/api";
+
+      // ── Onglets ──
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document
+            .querySelectorAll(".tab-btn")
+            .forEach((b) => b.classList.remove("active"));
+          document
+            .querySelectorAll(".tab-content")
+            .forEach((t) => t.classList.remove("active"));
+          btn.classList.add("active");
+          document
+            .getElementById("tab-" + btn.dataset.tab)
+            .classList.add("active");
+          clearMsg("login");
+          clearMsg("register");
+        });
+      });
+
+      // ── Helpers ──
+      function showMsg(zone, type, text) {
+        const el = document.getElementById("msg-" + zone);
+        el.className = "msg " + type;
+        el.textContent = text;
+      }
+      function clearMsg(zone) {
+        const el = document.getElementById("msg-" + zone);
+        el.className = "msg";
+        el.textContent = "";
+      }
+      function setLoading(btnId, loading, defaultText) {
+        const btn = document.getElementById(btnId);
+        btn.disabled = loading;
+        btn.querySelector("span").innerHTML = loading
+          ? '<span class="spinner"></span>En route…'
+          : defaultText;
+      }
+
+      // ── Sauvegarde token dans localStorage ──
+      function saveToken(token) {
+        localStorage.setItem("batokod_token", token);
+      }
+      function getSavedToken() {
+        return localStorage.getItem("batokod_token") || "";
+      }
+
+      // ── Pré-remplir si token existant ──
+      const saved = getSavedToken();
+      if (saved) document.getElementById("login-token").value = saved;
+
+      // ══════════════ CONNEXION ══════════════
+      document
+        .getElementById("btn-login")
+        .addEventListener("click", async () => {
+          const token = document.getElementById("login-token").value.trim();
+          if (!token) {
+            showMsg("login", "error", "Veuillez entrer votre token.");
+            return;
+          }
+
+          setLoading("btn-login", true, "⛵ &nbsp;Appareiller");
+          clearMsg("login");
+
+          try {
+            const res = await fetch(API + "/players/details", {
+              headers: {
+                "codinggame-id": token,
+                "Content-Type": "application/json",
+              },
+            });
+
+            if (res.ok) {
+              const player = await res.json();
+              saveToken(token);
+              showMsg(
+                "login",
+                "success",
+                `Bienvenue, ${player.name || "Capitaine"} ! Chargement en cours…`,
+              );
+              setTimeout(() => {
+                window.location.href = "/";
+              }, 900);
+            } else if (res.status === 401 || res.status === 403) {
+              showMsg(
+                "login",
+                "error",
+                "Token invalide ou expiré. Vérifiez votre token ou inscrivez-vous.",
+              );
+            } else {
+              showMsg(
+                "login",
+                "error",
+                `Erreur serveur (${res.status}). Le serveur est peut-être hors ligne.`,
+              );
+            }
+          } catch (e) {
+            showMsg(
+              "login",
+              "error",
+              "Impossible de joindre le serveur. Vérifiez votre connexion.",
+            );
+          }
+
+          setLoading("btn-login", false, "⛵ &nbsp;Appareiller");
+        });
+
+      // Enter sur le champ token
+      document
+        .getElementById("login-token")
+        .addEventListener("keydown", (e) => {
+          if (e.key === "Enter") document.getElementById("btn-login").click();
+        });
+
+      // ══════════════ INSCRIPTION – Étape 1 : email ══════════════
+      function goToStep(n) {
+        [1, 2, 3].forEach((i) => {
+          document.getElementById("register-step-" + i).style.display =
+            i === n ? "block" : "none";
+          const s = document.getElementById("step" + i);
+          if (i < n) {
+            s.classList.add("done");
+            s.classList.remove("active");
+          } else if (i === n) {
+            s.classList.add("active");
+            s.classList.remove("done");
+          } else {
+            s.classList.remove("done", "active");
+          }
+        });
+        clearMsg("register");
+      }
+
+      document
+        .getElementById("btn-send-code")
+        .addEventListener("click", async () => {
+          const email = document.getElementById("reg-email").value.trim();
+          if (!email || !email.includes("@")) {
+            showMsg(
+              "register",
+              "error",
+              "Veuillez saisir une adresse email valide.",
+            );
+            return;
+          }
+
+          setLoading("btn-send-code", true, "📨 &nbsp;Recevoir le code");
+          clearMsg("register");
+
+          try {
+            const res = await fetch(API + "/signupcodes", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ mail: email }),
+            });
+
+            if (res.ok) {
+              // Serveur a envoyé le mail
+              goToStep(2);
+              showMsg(
+                "register",
+                "success",
+                `Code envoyé à ${email} ! Vérifiez votre boite mail (et spams).`,
+              );
+            } else if (res.status === 403 || res.status === 400) {
+              const err = await res.json().catch(() => ({}));
+              showMsg(
+                "register",
+                "error",
+                err.message ||
+                  "Cet email n'est pas sur la liste blanche du jeu.",
+              );
+            } else {
+              showMsg("register", "error", `Erreur serveur (${res.status}).`);
+            }
+          } catch (e) {
+            showMsg("register", "error", "Impossible de joindre le serveur.");
+          }
+
+          setLoading("btn-send-code", false, "📨 &nbsp;Recevoir le code");
+        });
+
+      document.getElementById("reg-email").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") document.getElementById("btn-send-code").click();
+      });
+
+      document
+        .getElementById("back-to-step1")
+        .addEventListener("click", (e) => {
+          e.preventDefault();
+          goToStep(1);
+        });
+
+      // ══════════════ INSCRIPTION – Étape 2 : inscription ══════════════
+      document
+        .getElementById("btn-register")
+        .addEventListener("click", async () => {
+          const signupCode = document.getElementById("reg-code").value.trim();
+          const name = document.getElementById("reg-name").value.trim();
+
+          if (!signupCode) {
+            showMsg(
+              "register",
+              "error",
+              "Veuillez entrer le code reçu par email.",
+            );
+            return;
+          }
+          if (!name) {
+            showMsg("register", "error", "Veuillez choisir un nom d'équipage.");
+            return;
+          }
+          if (!/^[a-zA-Z0-9 ]+$/.test(name)) {
+            showMsg(
+              "register",
+              "error",
+              "Le nom ne peut contenir que des lettres, chiffres et espaces (sans accents).",
+            );
+            return;
+          }
+
+          setLoading("btn-register", true, "⚓ &nbsp;Prendre la mer");
+          clearMsg("register");
+
+          try {
+            const res = await fetch(API + "/players/register", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "codinggame-signupcode": signupCode,
+              },
+              body: JSON.stringify({ name }),
+            });
+
+            if (res.ok || res.status === 201) {
+              const data = await res.json();
+              const token = data.codingGameId;
+              saveToken(token);
+              document.getElementById("result-token").textContent = token;
+              goToStep(3);
+            } else if (res.status === 409) {
+              showMsg(
+                "register",
+                "error",
+                "Ce nom d'équipage est déjà pris. Choisissez-en un autre.",
+              );
+            } else if (res.status === 400) {
+              const err = await res.json().catch(() => ({}));
+              showMsg(
+                "register",
+                "error",
+                err.message || "Données invalides. Vérifiez le code et le nom.",
+              );
+            } else if (res.status === 403) {
+              showMsg(
+                "register",
+                "error",
+                "Code de recrutement invalide ou déjà utilisé.",
+              );
+            } else {
+              showMsg("register", "error", `Erreur serveur (${res.status}).`);
+            }
+          } catch (e) {
+            showMsg("register", "error", "Impossible de joindre le serveur.");
+          }
+
+          setLoading("btn-register", false, "⚓ &nbsp;Prendre la mer");
+        });
+
+      // ── Copier token ──
+      document
+        .getElementById("btn-copy-token")
+        .addEventListener("click", () => {
+          const token = document.getElementById("result-token").textContent;
+          navigator.clipboard.writeText(token).then(() => {
+            document
+              .getElementById("btn-copy-token")
+              .querySelector("span").textContent = "✅  Copié !";
+            setTimeout(() => {
+              document
+                .getElementById("btn-copy-token")
+                .querySelector("span").textContent = "📋 \u00a0Copier le token";
+            }, 2000);
+          });
+        });
+
+      // ── Jouer ──
+      document.getElementById("btn-goto-game").addEventListener("click", () => {
+        window.location.href = "/";
+      });
+    </script>
+  </body>
+</html>
